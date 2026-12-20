@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spectral · Gaussian splat editor</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --bg: #161719;
+        --rule: #323437;
+        --fg: #f2f1ec;
+        --muted: #a6a6a4;
+        --gold: #ffd493;
+        --dim: #212224;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-rows: 66px 1fr 34px;
+        height: 100dvh;
+        width: 100%;
+        font:
+          14px -apple-system,
+          BlinkMacSystemFont,
+          'Helvetica Neue',
+          Arial,
+          sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        letter-spacing: 0.03px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+        accent-color: var(--gold);
+      }
+      button,
+      select {
+        border: 1px solid var(--rule);
+        border-radius: 7px;
+        background: var(--dim);
+        padding: 9px 13px;
+        line-height: 1.2;
+        transition:
+          background 0.15s,
+          color 0.15s;
+        white-space: nowrap;
+      }
+      button:hover:not(:disabled),
+      select:hover {
+        background: #38393a;
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button.on,
+      button.on:hover:not(:disabled) {
+        color: var(--gold);
+        background: #3a3127;
+        border-color: #624d35;
+      }
+      button.primary,
+      button.primary:hover:not(:disabled) {
+        background: var(--gold);
+        color: #231d15;
+        border: none;
+        font-weight: 600;
+      }
+      button.ghost {
+        background: none;
+        border-color: transparent;
+        color: #cecfcf;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 2px;
+      }
+      a {
+        color: inherit;
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header {
+        border-bottom: 1px solid var(--rule);
+        padding: 0 23px;
+      }
+      h1 {
+        font-size: 23px;
+        letter-spacing: -0.9px;
+        font-weight: 560;
+        margin: 0 13px 0 0;
+      }
+      header svg {
+        width: 32px;
+        color: var(--gold);
+      }
+      #filename {
+        max-width: 30vw;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        color: #bebdb8;
+        border-left: 1px solid #444;
+        padding: 3px 20px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 316px;
+        min-height: 0;
+      }
+      #stage {
+        position: relative;
+        overflow: hidden;
+        background: #111213;
+        isolation: isolate;
+      }
+      #view {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+      }
+      #view:active {
+        cursor: grabbing;
+      }
+      #view.paint {
+        cursor: none;
+      }
+      #ring {
+        display: none;
+        position: absolute;
+        pointer-events: none;
+        border: 1.5px solid white;
+        box-shadow:
+          0 0 0 1px #2227,
+          inset 0 0 0 1px #2226;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+      }
+      #view.paint:hover ~ #ring {
+        display: block;
+      }
+      #bar,
+      #shots,
+      #hint {
+        position: absolute;
+        background: #161719eb;
+        box-shadow: 0 2px 14px #0002;
+        backdrop-filter: blur(12px);
+        border-radius: 10px;
+        border: 1px solid #ffffff1a;
+        padding: 4px;
+        gap: 2px;
+        font-size: 13px;
+      }
+      #bar {
+        top: 20px;
+        left: 20px;
+      }
+      #shots {
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      #bar button,
+      #shots button {
+        padding: 8px 12px;
+        background: none;
+        border-color: transparent;
+      }
+      #bar button:hover,
+      #shots button:hover {
+        background: #ffffff12;
+      }
+      #bar .on,
+      #shots .on {
+        background: #ffffff19;
+        color: var(--fg);
+      }
+      #hint {
+        top: 19px;
+        right: 18px;
+        max-width: 58%;
+        padding: 12px;
+        pointer-events: none;
+        line-height: 1.5;
+      }
+      #divider {
+        background: #fff;
+        width: 2px;
+        position: absolute;
+        top: 0;
+        height: 100%;
+        cursor: ew-resize;
+        touch-action: none;
+        box-shadow: 0 2px 6px #1115;
+      }
+      #divider:before {
+        position: absolute;
+        content: '↔';
+        background: #fff;
+        padding: 7px;
+        color: #121316;
+        top: 50%;
+        border-radius: 50%;
+        left: 1px;
+        transform: translate(-50%, -50%);
+        font-size: 16px;
+        box-shadow: 0 2px 15px #0003;
+      }
+      #divider span {
+        position: absolute;
+        top: 19%;
+        left: -85px;
+        font-size: 12px;
+        color: white;
+        background: #1119;
+        padding: 6px 10px;
+        border-radius: 5px;
+      }
+      #divider span + span {
+        left: 15px;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        border-left: 1px solid var(--rule);
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: thin;
+      }
+      section {
+        padding: 21px 20px;
+        border-bottom: 1px solid var(--rule);
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.3px;
+        margin: 0;
+        font-weight: 550;
+      }
+      h3,
+      small {
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 1.35px;
+        font-weight: 550;
+        margin: 0;
+        color: var(--muted);
+      }
+      .spacer {
+        flex: 1;
+      }
+      #looks,
+      .modes {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-top: 15px;
+      }
+      #looks button,
+      .modes button {
+        font-size: 13px;
+        padding: 10px 5px;
+      }
+      label.row {
+        font-size: 13px;
+        justify-content: space-between;
+        margin: 16px 0 6px;
+      }
+      output {
+        color: #ccc;
+        font:
+          12px ui-monospace,
+          monospace;
+      }
+      input[type='range'] {
+        width: 100%;
+        height: 16px;
+        margin: 0;
+        display: block;
+        appearance: none;
+        background: transparent;
+      }
+      input[type='range']::-webkit-slider-runnable-track {
+        height: 3px;
+        background: #474849;
+        border-radius: 4px;
+      }
+      input[type='range']::-webkit-slider-thumb {
+        appearance: none;
+        width: 13px;
+        height: 13px;
+        margin-top: -5px;
+        border-radius: 999px;
+        background: #ffe2b6;
+      }
+      input[type='range']::-moz-range-track {
+        height: 3px;
+        background: #474849;
+      }
+      input[type='range']::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        background: #ffe2b6;
+        border: none;
+      }
+      input[type='color'] {
+        border-radius: 5px;
+        border: 1px solid #ffffff3d;
+        width: 32px;
+        height: 24px;
+        background: none;
+        padding: 0;
+        overflow: hidden;
+      }
+      input::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+      input::-webkit-color-swatch {
+        border: 0;
+      }
+      .row.tone {
+        margin-top: 12px;
+        font-size: 13px;
+        gap: 7px;
+      }
+      .tone button {
+        padding: 0;
+        width: 22px;
+        height: 22px;
+        border-radius: 100%;
+        border: 2px solid #ffffff1a;
+      }
+      .tone button.chosen {
+        outline: 1px solid #fef8e6;
+        outline-offset: 2px;
+      }
+      select {
+        max-width: 139px;
+        font-size: 12px;
+        padding: 7px 5px;
+      }
+      #maskrow {
+        margin-top: 17px;
+        font-size: 13px;
+      }
+      .help {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.55;
+        margin: 12px 0 0;
+      }
+      footer {
+        font-size: 12px;
+        color: var(--muted);
+        border-top: 1px solid var(--rule);
+        padding: 0 20px;
+        gap: 18px;
+      }
+      #count {
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        color: #d0cecb;
+      }
+      #busy {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        z-index: 10;
+        color: var(--gold);
+        font-size: 16px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1030px) {
+        #filename,
+        #guide {
+          display: none;
+        }
+        main {
+          grid-template-columns: minmax(0, 1fr) 290px;
+        }
+      }
+      @media (max-width: 750px) {
+        body {
+          grid-template-rows: 54px minmax(0, 1fr) 30px;
+        }
+        main {
+          grid-template-columns: 100%;
+          grid-template-rows: 49% 51%;
+        }
+        aside {
+          border-top: 1px solid var(--rule);
+          border-left: 0;
+        }
+        header {
+          gap: 4px;
+          padding: 0 9px;
+        }
+        header svg {
+          width: 23px;
+        }
+        h1 {
+          font-size: 18px;
+          margin: 0;
+        }
+        header button {
+          font-size: 12px;
+          padding: 9px 6px;
+        }
+        #bar,
+        #shots {
+          font-size: 11px;
+          white-space: nowrap;
+        }
+        #shots {
+          bottom: 10px;
+        }
+        #bar {
+          top: 10px;
+          left: 10px;
+        }
+        #hint {
+          top: 60px;
+        }
+        section {
+          padding: 13px 16px;
+        }
+        footer {
+          gap: 7px;
+          font-size: 10px;
+          padding: 0 8px;
+        }
+        #count {
+          font-size: 10px;
+        }
+        #undo,
+        #redo {
+          padding: 9px 5px;
+        }
+        #looks {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      #props {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+      }
+      #props button {
+        font-size: 13px;
+        padding: 9px 6px;
+      }
+      .tiny {
+        padding: 7px 0;
+        font-size: 12px;
+      }
+      #arrange,
+      .finishes {
+        border-top: 1px solid var(--rule);
+        margin-top: 16px;
+        padding-top: 9px;
+      }
+      #arrange > .row {
+        margin-bottom: 5px;
+      }
+      .finishes {
+        padding-top: 15px;
+      }
+      .finishes label.row {
+        margin-top: 8px;
+      }
+      .finishes select {
+        width: 156px;
+        max-width: 166px;
+      }
+      #jump {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: #161719e8;
+        box-shadow: 0 2px 14px #0002;
+        backdrop-filter: blur(12px);
+        border: 1px solid #ffffff1a;
+        padding: 12px 16px;
+        font-size: 13px;
+      }
+      #hint {
+        top: 79px;
+      }
+      @media (max-width: 750px) {
+        #jump {
+          padding: 10px 9px;
+          font-size: 11px;
+          top: 10px;
+          right: 10px;
+        }
+        #shots button {
+          padding: 6px;
+          font-size: 11px;
+        }
+        #hint {
+          top: 56px;
+        }
+        #shots {
+          gap: 0;
+        }
+        #bar button {
+          padding: 7px;
+        }
+        #count {
+          font-size: 9px;
+        }
+      }
+      #exportFormat {
+        font-size: 13px;
+        padding: 8px;
+      }
+      @media (max-width: 500px) {
+        #exportFormat {
+          padding: 7px 0;
+          max-width: 60px;
+        }
+        header svg {
+          display: none;
+        }
+        h1 {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 365px) {
+        header h1 {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="busy">Loading the courtyard…</div>
+    <header>
+      <svg
+        viewBox="0 0 36 36"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.65"
+        aria-hidden="true"
+      >
+        <g transform="rotate(34 18 18)">
+          <ellipse cx="11" cy="18" rx="5" ry="13" />
+          <ellipse cx="18" cy="18" rx="5" ry="16" />
+          <ellipse cx="25" cy="18" rx="5" ry="13" />
+        </g>
+      </svg>
+      <h1>Spectral</h1>
+      <span id="filename">Courtyard</span>
+      <div class="spacer"></div>
+      <button class="ghost" id="undo" title="Undo (⌘Z)">Undo</button
+      ><button class="ghost" id="redo" title="Redo (⇧⌘Z)">Redo</button>
+      <button id="open" title="Open a .splat or a binary Gaussian .ply">Open</button
+      ><input id="file" type="file" accept=".splat,.ply" hidden />
+      <select id="exportFormat" aria-label="Export format" title="Choose the Gaussian format">
+        <option value="ply">.ply</option>
+        <option value="splat">.splat</option>
+      </select>
+      <button id="save" class="primary" title="Bake current colors and reflections">Export</button>
+    </header>
+    <main>
+      <div id="stage">
+        <canvas id="view" aria-label="Interactive Gaussian splat scene"></canvas>
+        <div id="ring"></div>
+        <div id="divider" hidden><span>Original</span><span>Edited</span></div>
+        <div id="bar" class="row">
+          <button id="compare" title="Toggle original and edited split (C)">Compare</button
+          ><button id="points" title="Inspect Gaussian centers (P)">Points</button
+          ><button id="fit" title="Reset camera (F)">Recenter</button>
+        </div>
+        <div id="shots" class="row">
+          <button data-shot="0">Courtyard</button><button data-shot="1">Sofa</button
+          ><button data-shot="4">Table</button><button data-shot="2">Garden</button
+          ><button data-shot="3">Dining</button>
+        </div>
+        <button id="jump">3D brush</button>
+        <div id="hint" hidden role="status"></div>
+      </div>
+      <aside>
+        <section id="layers">
+          <div class="row">
+            <h2>Courtyard</h2>
+            <div class="spacer"></div>
+            <small>Scene edits</small>
+          </div>
+          <div id="looks">
+            <button data-preset="0">Original</button><button data-preset="1">Walnut</button
+            ><button data-preset="2">Autumn</button><button data-preset="3">Evening</button>
+          </div>
+          <div id="arrange">
+            <div class="row">
+              <h3>Table objects</h3>
+              <div class="spacer"></div>
+              <button class="ghost tiny" id="seeTable" title="Focus on the coffee table">
+                Focus ↗
+              </button>
+            </div>
+            <div id="props">
+              <button id="tray">Scan</button><button id="empty">Clear</button
+              ><button id="lamp">Lamp</button><button id="bowl">Bowl</button>
+            </div>
+            <div id="powerRow"></div>
+          </div>
+          <div class="finishes">
+            <h3>Materials</h3>
+            <label class="row" for="tableFinish"
+              >Table
+              <select id="tableFinish">
+                <option value="0">Original</option>
+                <option value="1">Rosso breccia</option>
+                <option value="3">Oiled walnut</option>
+                <option value="6">Honey terrazzo</option>
+                <option value="5">Slate</option>
+                <option value="2">Lagoon zellige</option>
+              </select></label
+            >
+            <label class="row" for="paving"
+              >Paving
+              <select id="paving">
+                <option value="0">Original</option>
+                <option value="5">Slate</option>
+                <option value="2">Lagoon zellige</option>
+                <option value="6">Honey terrazzo</option>
+                <option value="1">Rosso breccia</option>
+              </select></label
+            >
+          </div>
+          <div class="tone row">
+            Linen
+            <div class="spacer"></div>
+            <div id="samples" class="row"></div>
+            <input
+              id="fabric"
+              type="color"
+              aria-label="Custom seat color"
+              title="Custom seat color"
+            />
+          </div>
+          <div id="levelInputs"></div>
+          <div class="row" id="maskrow">
+            Inspect selection
+            <div class="spacer"></div>
+            <select id="mask" aria-label="Selection preview">
+              <option value="0">Off</option>
+              <option value="1">Upholstery</option>
+              <option value="2">Foliage</option>
+              <option value="3">Table</option>
+              <option value="4">Paving</option>
+              <option value="5">Table objects</option>
+            </select>
+          </div>
+        </section>
+        <section id="custom" hidden>
+          <h2>Imported scene</h2>
+          <p class="help">
+            Pick the vertical axis for this capture. Double-click a surface to focus your camera on
+            it.
+          </p>
+          <div class="row" style="margin-top: 12px">
+            <select id="axis" aria-label="Up axis">
+              <option>−Y up</option>
+              <option>+Y up</option>
+              <option>+Z up</option>
+              <option>−Z up</option>
+              <option>+X up</option>
+              <option>−X up</option></select
+            ><button id="demo">Open courtyard</button>
+          </div>
+        </section>
+        <section id="paintBox">
+          <div class="row">
+            <h2>3D brush</h2>
+            <div class="spacer"></div>
+            <button id="orbit" class="on">Orbit</button>
+          </div>
+          <div class="modes">
+            <button data-mode="1">Paint</button><button data-mode="2">Light</button
+            ><button data-mode="3">Erase</button><button data-mode="4">Restore</button>
+          </div>
+          <div id="brush" hidden>
+            <div class="tone row" id="tint">
+              Brush color
+              <div class="spacer"></div>
+              <input id="pigment" value="#ea915e" type="color" aria-label="Brush color" />
+            </div>
+            <div id="brushInputs"></div>
+          </div>
+          <p class="help" id="advice"></p>
+        </section>
+        <section>
+          <div class="row">
+            <button id="clear">Reset edits</button>
+            <div class="spacer"></div>
+            <button id="snap" title="Save the current view as a PNG">Snapshot</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+    <footer>
+      <span id="count"></span
+      ><span id="guide"
+        >Drag to orbit · Shift-drag to pan · Scroll to zoom · Double-click to focus</span
+      >
+      <div class="spacer"></div>
+      <span id="credit"
+        >Scan by
+        <a target="_blank" rel="noopener" href="https://superspl.at/view?id=cdcec084"
+          >Stéphane Agullo</a
+        >
+        ·
+        <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/"
+          >CC BY 4.0</a
+        ></span
+      >
+    </footer>
+    <script>
+      addEventListener('error', (e) => {
+        if (!document.getElementById('busy').hidden)
+          document.getElementById('busy').textContent = e.message
+      })
+    </script>
+  </body>
+</html>

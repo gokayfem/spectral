@@ -1,0 +1,17 @@
+{
+  "name": "spectral-gaussian-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Gaussian editing with WebGL 2 and GLSL",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "npm run build && node tools/test.cjs",
+    "film": "npm run build && node tools/film.cjs && python3 tools/score.py && sh tools/encode.sh",
+    "release": "npm run build && node tools/release.cjs && python3 tools/music.py && sh tools/master.sh",
+    "proofs": "npm run build && node tools/proofs.cjs"
+  },
+  "devDependencies": {
+    "@playcanvas/splat-transform": "3.13.1",
+    "playwright-core": "1.66.1"
+  }
+}

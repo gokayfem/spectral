@@ -1,0 +1,22 @@
+Model Information:
+* title:	SA3D_R&D_XP47
+* source:	https://superspl.at/view?id=cdcec084
+* author:	Stephane Agullo (https://sa3d.fr)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+Adaptation notes
+The courtyard asset contains a camera and appearance study based on the above
+scene. The changes include new furniture finishes, a corrected foliage mask,
+tabletop surface repair, replacement objects and approximate dusk lighting.
+
+Distribution via PlayCanvas
+https://github.com/playcanvas/engine/tree/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/splats
+
+Texture data
+Eight two-kilopixel material sets from https://github.com/gokayfem/caldera
+Copyright (c) 2026 gokayfem, MIT. Each material was packed into a color map
+and a normal XY plus roughness map. License in assets/Caldera-LICENSE.
+The shared MIT notice also covers the bundled Shader Skills code.

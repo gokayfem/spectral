@@ -1,0 +1,30 @@
+
+> spectral-gaussian-editor@1.0.0 test
+> npm run build && node tools/test.cjs
+
+
+> spectral-gaussian-editor@1.0.0 build
+> node build.cjs
+
+splat-transform v3.13.1 (6a750f9)
+▸ [2/2] Output cache/apartment.ply
+  · 661K gaussians · 0 SH bands
+  ▸ Writing [####################] 0.074s
+done in 0.160s  [peak cpu=243.3MB]
+{ original: { n: 661466, changed: 0, hash: -70422837 } }
+{ seat: { n: 791820, changed: 0, hash: 14471209 } }
+{ autumn: { n: 885516, changed: 0, hash: -1212302147 } }
+{
+  night: { n: 885516, changed: 0, hash: 802994916 },
+  expected: '161d296d1576a349'
+}
+{
+  after: { n: 885516, changed: 0, hash: 802994916 },
+  reloaded: '5cad4acd27a320ef'
+}
+PLY round trip Autumn { n: 885516, changed: 0, hash: -1212302147 }
+PLY round trip Evening { n: 885516, changed: 0, hash: 802994916 }
+{ painted: { n: 885516, changed: 1051, hash: -2014130333 } }
+{ lit: { n: 885516, changed: 2934, hash: -2145321186 } }
+{ erased: { n: 884868, changed: 0, hash: -696253194 } }
+PASS

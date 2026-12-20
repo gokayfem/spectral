@@ -1,0 +1,2 @@
+Autumn 885516 Gaussian positions, scales, orientations, RGB and opacity verified
+Evening 885516 Gaussian positions, scales, orientations, RGB and opacity verified

@@ -1,0 +1,23 @@
+{
+  "rightEdge": {
+    "n": 42432,
+    "changed": 33117,
+    "green": 5911,
+    "residual": 0,
+    "red": 5911
+  },
+  "stone": {
+    "n": 280360,
+    "changed": 0,
+    "green": 0,
+    "residual": 0,
+    "red": 0
+  },
+  "palm": {
+    "n": 71264,
+    "changed": 0,
+    "green": 23232,
+    "residual": 23231,
+    "red": 0
+  }
+}

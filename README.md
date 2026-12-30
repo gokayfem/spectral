@@ -79,3 +79,25 @@ The editor and render code use the [MIT license](LICENSE). The included scene ha
 The courtyard is adapted from [SA3D_R&D_XP47 by Stéphane Agullo](https://superspl.at/view?id=cdcec084) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), distributed in the [PlayCanvas examples](https://github.com/playcanvas/engine/tree/02f355152a79ec95c50d1f9e6c80790df963746d/examples/assets/splats). Changes include cropping the view, format conversion, material and color edits, replacement props, repaired surface detail, camera animation and relighting. Keep the source attribution when sharing adaptations.
 
 The included [Caldera](https://github.com/gokayfem/caldera) texture data and [Shader Skills](https://github.com/gokayfem/shader-skills) GLSL functions are by gokayfem. Their MIT notices are bundled under assets and src. The renderer uses the splat and color functions from revision 6b5b79a of Shader Skills. The texture inputs are authored reconstructions. The lamp and bowl are original procedural geometry for this scene.
+
+## Citation
+
+If you use this repository in your work, please cite it using the BibTeX below or the [citation metadata](CITATION.cff). Please also cite any third-party work you use.
+
+Repository maintained by [Gökay Aydoğan](https://www.researchgate.net/profile/Goekay-Aydogan-2) at [fal.ai](https://fal.ai) ([ORCID](https://orcid.org/0000-0002-2343-9433) · [gokay@fal.ai](mailto:gokay@fal.ai)).
+
+<details>
+<summary>📚 <i>BibTeX</i></summary>
+
+```bibtex
+@misc{aydogan2026spectral,
+  author       = {Gökay Aydoğan},
+  title        = {{Spectral}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/gokayfem/spectral}},
+  note         = {GitHub repository, fal.ai},
+  url          = {https://github.com/gokayfem/spectral}
+}
+```
+
+</details>
